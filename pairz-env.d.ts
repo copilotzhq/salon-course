@@ -30,6 +30,6 @@ declare module "pairz" {
       "wait": "chat";
       "welcome": "chat";
     };
-    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "participants" | "slots" | "web.shell";
+    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "panel:bookings" | "participants" | "slots";
   }
 }

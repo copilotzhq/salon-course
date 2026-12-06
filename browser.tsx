@@ -1,4 +1,9 @@
 import { web } from "pairz/web";
-import { plugins } from "./front.ts";
+import { front } from "./front.ts";
 
-await web({ root: document.getElementById("app")!, plugins });
+// Staff work at the desk: the page's calls are there (`in`), unless its address says otherwise.
+await web({
+  root: document.getElementById("app")!,
+  plugins: front,
+  start: async () => ({ space: "desk" }),
+});

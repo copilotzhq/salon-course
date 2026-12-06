@@ -1,4 +1,4 @@
-import { type Actor, createRuntime, type Runtime } from "pairz";
+import { type Actor, createRuntime, type Plugin, type Runtime } from "pairz";
 import { withLatency } from "pairz/stores/latency";
 import { memoryStore } from "pairz/stores/memory";
 import { DESK, openDesk, plugins } from "../app.ts";
@@ -7,15 +7,18 @@ import { DESK, openDesk, plugins } from "../app.ts";
 export const sam: Actor = { kind: "person", id: "sam", in: DESK };
 
 /**
- * The app, in memory, as app.ts makes it, and the desk Sam manages. `executors` and `latency` run
- * it as a server does: several calls at once, each read a few milliseconds away.
+ * The app, in memory, as app.ts makes it, and the desk Sam manages. `plugins` come after the
+ * app's (a page's front ends, a test's own). `executors` and `latency` run it as a server does:
+ * several calls at once, each read a few milliseconds away.
  */
-export async function start(options: { executors?: number; latency?: number } = {}) {
+export async function start(
+  options: { plugins?: Plugin[]; executors?: number; latency?: number } = {},
+) {
   const memory = memoryStore();
   const store = options.latency ? withLatency(memory, options.latency) : memory;
   const runtime = await createRuntime({
     store,
-    plugins: plugins(),
+    plugins: [...plugins(), ...(options.plugins ?? [])],
     ...(options.executors ? { executors: options.executors } : {}),
   });
   await openDesk(runtime);
