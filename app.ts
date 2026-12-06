@@ -1,5 +1,5 @@
 import { type Actor, definePlugin, type Plugin, type Runtime } from "pairz";
-import { access, devSignIn } from "pairz/plugins/access";
+import { access, devSignIn, email, emailSignIn } from "pairz/plugins/access";
 import { chat } from "pairz/plugins/agents";
 import { mcp, webLines, whatsapp } from "pairz/plugins/interfaces";
 import type { Widgets } from "pairz/web/server";
@@ -26,6 +26,14 @@ export type Settings = {
    * seconds a burst of messages may go on before the concierge answers them together (4).
    */
   whatsapp?: { phoneId: string; token: string; secret: string; verify: string; quiet?: number };
+  /**
+   * Mail through Resend: its API key, and the address it sends from. Online, staff sign in by email
+   * (dev sign-in is for this machine), invited by `openDesk`; nobody signs up. Without it, mail goes
+   * to the server's log, which Pairz allows only on this machine.
+   */
+  email?: { apiKey: string; from: string };
+  /** Behind a proxy: the header it names callers by, and how many proxies append to it. */
+  caller?: { header: string; hops?: number };
 };
 
 /** The salon's own settings, last: a later plugin's resources patch an earlier one's. */
@@ -76,6 +84,11 @@ function salon(settings: Settings): Plugin {
       ...(settings.whatsapp
         ? { whatsapp: { salon: { in: DESK, agent: "concierge", ...settings.whatsapp } } }
         : {}),
+      // Through Resend with its key; without it, to the server's log, on this machine.
+      email: settings.email ? { adapter: "resend", ...settings.email } : { adapter: "console" },
+      emailSignIn: { app: "The salon", signUp: false },
+      // Who calls, as the proxy before the app says: what the site's and MCP's limits count by.
+      ...(settings.caller ? { caller: settings.caller } : {}),
     },
   });
 }
@@ -84,12 +97,33 @@ function salon(settings: Settings): Plugin {
 export function plugins(settings: Settings = {}): Plugin[] {
   // Every plugin, always: settings change resources, never this list. One missing a setting it
   // needs starts with that part off, and says so (dev sign-in, where the origin is public).
-  return [models, chat, ...access, devSignIn, mcp, webLines, whatsapp, bookings, salon(settings)];
+  return [
+    models,
+    chat,
+    ...access,
+    devSignIn,
+    email,
+    emailSignIn,
+    mcp,
+    webLines,
+    whatsapp,
+    bookings,
+    salon(settings),
+  ];
 }
 
-/** Sam, and the desk he manages: staff are its members. */
-export async function openDesk(runtime: Runtime): Promise<void> {
+/**
+ * Sam, and the desk he manages: staff are its members. Kept in a store, the desk is there the
+ * next time, so it's made once. With his email, Sam is invited: a link where he chooses a
+ * password, sent at each start until he has.
+ */
+export async function openDesk(runtime: Runtime, staff?: { email: string }): Promise<void> {
   const sam: Actor = { kind: "person", id: "sam" };
   await runtime.call("person.set", { person: "sam", name: "Sam" });
-  await runtime.call("space.create", { id: DESK, name: "Front desk" }, { actor: sam });
+  await runtime
+    .call("space.create", { id: DESK, name: "Front desk" }, { actor: sam })
+    .catch((error) => {
+      if (error.code !== "duplicate_key") throw error;
+    });
+  if (staff) await runtime.call("email.invite", { email: staff.email, person: "sam", name: "Sam" });
 }

@@ -1,3 +1,4 @@
 node_modules/
 .pairz/build/
 .env
+.data/
