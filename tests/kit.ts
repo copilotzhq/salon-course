@@ -1,4 +1,5 @@
-import { type Actor, createRuntime, type Plugin, type Runtime } from "pairz";
+import { type Actor, createRuntime, definePlugin, type Plugin, type Runtime } from "pairz";
+import type { LlmAdapter, LlmRequest } from "pairz/plugins/models";
 import { withLatency } from "pairz/stores/latency";
 import { memoryStore } from "pairz/stores/memory";
 import { DESK, openDesk, plugins } from "../app.ts";
@@ -6,23 +7,53 @@ import { DESK, openDesk, plugins } from "../app.ts";
 /** Sam works at the salon: a person, at the desk (`in`), as a page of the desk says. */
 export const sam: Actor = { kind: "person", id: "sam", in: DESK };
 
+export type Move = string | { tool: string; input?: Record<string, unknown> };
+
+/** A model that plays its moves in order, one per call, and keeps what each call sent it. */
+export function scripted(moves: Move[]) {
+  const sent: LlmRequest[] = [];
+  const adapter: LlmAdapter = {
+    async *generate(request) {
+      sent.push(request);
+      const move = moves.shift();
+      if (move === undefined) throw new Error(`The script has no move for call ${sent.length}.`);
+      if (typeof move === "string") yield { type: "text", text: move };
+      else {
+        const call = { id: `call-${sent.length}`, name: move.tool, input: move.input ?? {} };
+        yield { type: "tool_call", call };
+      }
+    },
+  };
+  return { adapter, sent };
+}
+
 /**
- * The app, in memory, as app.ts makes it, and the desk Sam manages. `plugins` come after the
- * app's (a page's front ends, a test's own). `executors` and `latency` run it as a server does:
- * several calls at once, each read a few milliseconds away.
+ * The app, in memory, as app.ts makes it, with the `concierge` alias on a script of `moves`, and
+ * the desk Sam manages. `plugins` come after the app's (a page's front ends, a test's own).
+ * `executors` and `latency` run it as a server does: several calls at once, each read a few
+ * milliseconds away.
  */
 export async function start(
-  options: { plugins?: Plugin[]; executors?: number; latency?: number } = {},
+  options: { moves?: Move[]; plugins?: Plugin[]; executors?: number; latency?: number } = {},
 ) {
   const memory = memoryStore();
   const store = options.latency ? withLatency(memory, options.latency) : memory;
+  const concierge = scripted(options.moves ?? []);
+  const script = definePlugin({
+    name: "test-script",
+    resources: {
+      provider: { script: { adapter: "script" } },
+      model: { concierge: "script/concierge" },
+    },
+    adapters: { llm: { script: concierge.adapter } },
+  });
   const runtime = await createRuntime({
     store,
-    plugins: [...plugins(), ...(options.plugins ?? [])],
+    plugins: [...plugins(), script, ...(options.plugins ?? [])],
     ...(options.executors ? { executors: options.executors } : {}),
   });
   await openDesk(runtime);
-  return { runtime, store };
+  return { runtime, store, concierge };
 }
 
 /** A customer: a contact, with a chat of their own at the desk and nothing else. */
@@ -47,3 +78,7 @@ export async function seen(runtime: Runtime, view: string, actor: Actor): Promis
     observed.close();
   }
 }
+
+/** An actor as the record names it: "person sam", "agent concierge for contact c-…". */
+export const who = (actor: Actor): string =>
+  `${actor.kind} ${actor.id}${actor.for ? ` for ${who(actor.for as Actor)}` : ""}`;

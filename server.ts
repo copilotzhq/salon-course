@@ -17,7 +17,7 @@ const page = definePlugin({
 });
 const runtime = await createRuntime({
   store: memoryStore(),
-  plugins: [...plugins(), webPage, page],
+  plugins: [...plugins({ openai: process.env.OPENAI_API_KEY }), webPage, page],
 });
 await openDesk(runtime);
 const port = Number(process.env.PORT ?? 8080);
