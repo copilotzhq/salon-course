@@ -2,7 +2,13 @@ import { type Actor, createRuntime, definePlugin, type Plugin, type Runtime } fr
 import type { LlmAdapter, LlmRequest } from "pairz/plugins/models";
 import { withLatency } from "pairz/stores/latency";
 import { memoryStore } from "pairz/stores/memory";
-import { DESK, openDesk, plugins } from "../app.ts";
+import { DESK, openDesk, plugins, type Settings } from "../app.ts";
+
+/** Where the app is (this machine, so dev sign-in is there), and its secret: 32 bytes or more. */
+export const LINKS = {
+  origin: "http://127.0.0.1:8080",
+  secret: "a-secret-for-the-salon-tests-0123456789",
+};
 
 /** Sam works at the salon: a person, at the desk (`in`), as a page of the desk says. */
 export const sam: Actor = { kind: "person", id: "sam", in: DESK };
@@ -29,12 +35,19 @@ export function scripted(moves: Move[]) {
 
 /**
  * The app, in memory, as app.ts makes it, with the `concierge` alias on a script of `moves`, and
- * the desk Sam manages. `plugins` come after the app's (a page's front ends, a test's own).
+ * the desk Sam manages. `settings` patch the app's; `plugins` come after its own (a page's front
+ * ends, a test's).
  * `executors` and `latency` run it as a server does: several calls at once, each read a few
  * milliseconds away.
  */
 export async function start(
-  options: { moves?: Move[]; plugins?: Plugin[]; executors?: number; latency?: number } = {},
+  options: {
+    moves?: Move[];
+    settings?: Partial<Settings>;
+    plugins?: Plugin[];
+    executors?: number;
+    latency?: number;
+  } = {},
 ) {
   const memory = memoryStore();
   const store = options.latency ? withLatency(memory, options.latency) : memory;
@@ -49,7 +62,11 @@ export async function start(
   });
   const runtime = await createRuntime({
     store,
-    plugins: [...plugins(), script, ...(options.plugins ?? [])],
+    plugins: [
+      ...plugins({ links: LINKS, ...options.settings }),
+      script,
+      ...(options.plugins ?? []),
+    ],
     ...(options.executors ? { executors: options.executors } : {}),
   });
   await openDesk(runtime);

@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import process from "node:process";
 import { createRuntime, definePlugin } from "pairz";
 import { memoryStore } from "pairz/stores/memory";
@@ -15,11 +16,20 @@ const page = definePlugin({
     page: { title: "The salon", code: () => bundle(new URL("./browser.tsx", import.meta.url)) },
   },
 });
+const port = Number(process.env.PORT ?? 8080);
+// Where the app is: this machine, unless SALON_ORIGIN says (a tunnel's https address).
+const origin = process.env.SALON_ORIGIN || `http://127.0.0.1:${port}`;
+// What MCP's ids are sealed with: 32 bytes or more. A new one each start, unless set.
+const secret = process.env.SALON_SECRET || randomBytes(32).toString("hex");
 const runtime = await createRuntime({
   store: memoryStore(),
-  plugins: [...plugins({ openai: process.env.OPENAI_API_KEY }), webPage, page],
+  plugins: [
+    ...plugins({ links: { origin, secret }, openai: process.env.OPENAI_API_KEY }),
+    webPage,
+    page,
+  ],
 });
 await openDesk(runtime);
-const port = Number(process.env.PORT ?? 8080);
 const server = await listen(runtime.fetch, { hostname: "127.0.0.1", port });
 console.log(`The salon on ${server.url}`);
+console.log(`MCP at ${origin}/mcp/salon`);

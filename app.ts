@@ -1,6 +1,7 @@
 import { type Actor, definePlugin, type Plugin, type Runtime } from "pairz";
 import { access, devSignIn } from "pairz/plugins/access";
 import { chat } from "pairz/plugins/agents";
+import { mcp } from "pairz/plugins/interfaces";
 import { models } from "pairz/plugins/models";
 import bookings from "#pairz/plugins/bookings/mod.ts";
 
@@ -9,6 +10,11 @@ export const DESK = "desk";
 
 /** What the host passes in: app.ts reads no environment, so tests run the same list. */
 export type Settings = {
+  /**
+   * Where the app is, and a secret of 32 bytes or more: MCP's conversations get their ids from it.
+   * The server and the tests pass it; MCP doesn't start without it.
+   */
+  links?: { origin: string; secret: string };
   /** OpenAI's API key: the concierge thinks with OpenAI. Without it, Pairz's offline model. */
   openai?: string;
 };
@@ -32,13 +38,29 @@ function salon(settings: Settings): Plugin {
       model: {
         concierge: settings.openai ? { model: "openai/gpt-6-luna", effort: "low" } : "fake/echo",
       },
+      ...(settings.links ? { links: settings.links } : {}),
+      // An MCP server at /mcp/salon, for ChatGPT, Claude, Gemini, any MCP client. No sign-in yet:
+      // each conversation is a contact, in a chat of its own at the desk.
+      mcp: {
+        salon: {
+          in: DESK,
+          // Who calls, as the desk's chats show it.
+          client: "Assistant",
+          title: "The salon",
+          instructions: "Book the salon's slots for the person you're helping.",
+          // Only these, each with its tool:<name> View: what the concierge reads is what they read.
+          tools: { list_slots: {}, my_bookings: {}, cancel_booking: {}, book: {} },
+        },
+      },
     },
   });
 }
 
 /** Every plugin the salon runs, in order: the server, the scripts and the tests run this list. */
 export function plugins(settings: Settings = {}): Plugin[] {
-  return [models, chat, ...access, devSignIn, bookings, salon(settings)];
+  // Every plugin, always: settings change resources, never this list. One missing a setting it
+  // needs starts with that part off, and says so (dev sign-in, where the origin is public).
+  return [models, chat, ...access, devSignIn, mcp, bookings, salon(settings)];
 }
 
 /** Sam, and the desk he manages: staff are its members. */

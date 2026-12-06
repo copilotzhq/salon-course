@@ -4,9 +4,9 @@ import type {} from "./app.ts";
 
 declare module "pairz" {
   interface AppNames {
-    actions: "booking.cancel" | "booking.make" | "chat.approve" | "chat.archive" | "chat.attach" | "chat.erase" | "chat.forgetGrant" | "chat.fork" | "chat.import" | "chat.keep" | "chat.move" | "chat.notes" | "chat.open" | "chat.prune" | "chat.quiet" | "chat.rename" | "chat.say" | "chat.send" | "chat.shown" | "chat.stop" | "chat.told" | "chat.unmark" | "chat.welcomed" | "contact.chat" | "contact.forget" | "contact.start" | "credential.revoke" | "dev.sign-in" | "embeddings.embed" | "image.generate" | "invitation.accept" | "invitation.decline" | "invitation.send" | "llm.generate" | "llm.stream" | "llm.test" | "member.expire" | "member.remove" | "member.set" | "models.check" | "models.efforts" | "models.keyable" | "models.offered" | "models.plans" | "models.price" | "org.invite" | "org.invites" | "org.join" | "org.me" | "org.people" | "org.remove" | "org.rename" | "org.role" | "org.seats" | "org.summary" | "org.uninvite" | "person.email" | "person.rename" | "person.set" | "request.deny" | "request.grant" | "session.end" | "session.start" | "space.agent" | "space.archive" | "space.can" | "space.create" | "space.keep" | "space.leave" | "space.personal" | "space.rename" | "space.roster" | "transcription.transcribe";
+    actions: "booking.cancel" | "booking.make" | "chat.approve" | "chat.archive" | "chat.attach" | "chat.erase" | "chat.forgetGrant" | "chat.fork" | "chat.import" | "chat.keep" | "chat.move" | "chat.notes" | "chat.open" | "chat.prune" | "chat.quiet" | "chat.rename" | "chat.say" | "chat.send" | "chat.shown" | "chat.stop" | "chat.told" | "chat.unmark" | "chat.welcomed" | "contact.chat" | "contact.forget" | "contact.start" | "credential.revoke" | "dev.sign-in" | "embeddings.embed" | "image.generate" | "invitation.accept" | "invitation.decline" | "invitation.send" | "llm.generate" | "llm.stream" | "llm.test" | "mcp.call" | "mcp.conversation" | "mcp.prune" | "mcp.public" | "member.expire" | "member.remove" | "member.set" | "models.check" | "models.efforts" | "models.keyable" | "models.offered" | "models.plans" | "models.price" | "org.invite" | "org.invites" | "org.join" | "org.me" | "org.people" | "org.remove" | "org.rename" | "org.role" | "org.seats" | "org.summary" | "org.uninvite" | "person.email" | "person.rename" | "person.set" | "request.deny" | "request.grant" | "session.end" | "session.start" | "space.agent" | "space.archive" | "space.can" | "space.create" | "space.keep" | "space.leave" | "space.personal" | "space.rename" | "space.roster" | "transcription.transcribe";
     queries: "approval.pending" | "booking.list" | "contact.names" | "credential.actor" | "file.about" | "grant.forOrigin" | "grant.mine" | "invitation.mine" | "message.conversation" | "message.history" | "message.questions" | "message.visible" | "person.profile" | "profile.names" | "profile.pictures" | "request.open" | "slot_taken.free" | "space.handoffs" | "space.reached" | "thread.agents" | "thread.moving" | "thread.prompt" | "thread.recent" | "welcome.seen";
-    collections: "approval" | "booking" | "contact" | "credential" | "file" | "grant" | "image" | "intent" | "invitation" | "live" | "member" | "message" | "person" | "profile" | "request" | "shown" | "slot_taken" | "space" | "thread" | "wait" | "welcome";
+    collections: "approval" | "booking" | "contact" | "credential" | "file" | "grant" | "image" | "intent" | "invitation" | "live" | "mcp_closed" | "mcp_opening" | "mcp_rate" | "mcp_receipt" | "member" | "message" | "person" | "profile" | "request" | "shown" | "slot_taken" | "space" | "thread" | "wait" | "welcome";
     collectionOwners: {
       "approval": "chat";
       "booking": "bookings";
@@ -18,6 +18,10 @@ declare module "pairz" {
       "intent": "chat";
       "invitation": "spaces";
       "live": "chat";
+      "mcp_closed": "mcp";
+      "mcp_opening": "mcp";
+      "mcp_rate": "mcp";
+      "mcp_receipt": "mcp";
       "member": "spaces";
       "message": "chat";
       "person": "identity";
@@ -30,6 +34,6 @@ declare module "pairz" {
       "wait": "chat";
       "welcome": "chat";
     };
-    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "panel:bookings" | "participants" | "slots" | "tool:book" | "tool:cancel_booking" | "tool:list_slots" | "tool:my_bookings";
+    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "mcp:offered" | "panel:bookings" | "participants" | "slots" | "tool:book" | "tool:cancel_booking" | "tool:list_slots" | "tool:my_bookings";
   }
 }
