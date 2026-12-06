@@ -1,9 +1,9 @@
 import type { ViewContext } from "pairz";
-import type { Booking } from "../collections/booking.ts";
+import type { Listed } from "../collections/booking.ts";
 
-/** The bookings, as text: what a script, a test or a model reads. */
+/** The bookings the viewer reaches, as text: what a script, a test or a model reads. */
 export default function bookings(_: unknown, ctx: ViewContext) {
-  const read = ctx.db.collection("booking").query<(Booking & { _id: string })[]>("list");
-  const listed = read.value ?? [];
-  return listed.length ? listed.map((b) => `${b.label} (${b.slot})`).join("\n") : "No bookings.";
+  const listed = ctx.db.collection("booking").query<Listed[]>("list").value ?? [];
+  if (!listed.length) return "No bookings.";
+  return listed.map((b) => `${b.label} (${b.slot}), for ${b.for}`).join("\n");
 }

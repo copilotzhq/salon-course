@@ -4,14 +4,32 @@ import type {} from "./app.ts";
 
 declare module "pairz" {
   interface AppNames {
-    actions: "booking.make" | "credential.revoke" | "dev.sign-in" | "person.email" | "person.rename" | "person.set" | "session.end" | "session.start";
-    queries: "booking.list" | "credential.actor" | "person.profile";
-    collections: "booking" | "credential" | "person";
+    actions: "booking.cancel" | "booking.make" | "chat.approve" | "chat.archive" | "chat.attach" | "chat.erase" | "chat.forgetGrant" | "chat.fork" | "chat.import" | "chat.keep" | "chat.move" | "chat.notes" | "chat.open" | "chat.prune" | "chat.quiet" | "chat.rename" | "chat.say" | "chat.send" | "chat.shown" | "chat.stop" | "chat.told" | "chat.unmark" | "chat.welcomed" | "contact.chat" | "contact.forget" | "contact.start" | "credential.revoke" | "dev.sign-in" | "embeddings.embed" | "image.generate" | "invitation.accept" | "invitation.decline" | "invitation.send" | "llm.generate" | "llm.stream" | "llm.test" | "member.expire" | "member.remove" | "member.set" | "models.check" | "models.efforts" | "models.keyable" | "models.offered" | "models.plans" | "models.price" | "org.invite" | "org.invites" | "org.join" | "org.me" | "org.people" | "org.remove" | "org.rename" | "org.role" | "org.seats" | "org.summary" | "org.uninvite" | "person.email" | "person.rename" | "person.set" | "request.deny" | "request.grant" | "session.end" | "session.start" | "space.agent" | "space.archive" | "space.can" | "space.create" | "space.keep" | "space.leave" | "space.personal" | "space.rename" | "space.roster" | "transcription.transcribe";
+    queries: "approval.pending" | "booking.list" | "contact.names" | "credential.actor" | "file.about" | "grant.forOrigin" | "grant.mine" | "invitation.mine" | "message.conversation" | "message.history" | "message.questions" | "message.visible" | "person.profile" | "profile.names" | "profile.pictures" | "request.open" | "slot_taken.free" | "space.handoffs" | "space.reached" | "thread.agents" | "thread.moving" | "thread.prompt" | "thread.recent" | "welcome.seen";
+    collections: "approval" | "booking" | "contact" | "credential" | "file" | "grant" | "image" | "intent" | "invitation" | "live" | "member" | "message" | "person" | "profile" | "request" | "shown" | "slot_taken" | "space" | "thread" | "wait" | "welcome";
     collectionOwners: {
+      "approval": "chat";
       "booking": "bookings";
+      "contact": "contacts";
       "credential": "identity";
+      "file": "chat";
+      "grant": "chat";
+      "image": "models";
+      "intent": "chat";
+      "invitation": "spaces";
+      "live": "chat";
+      "member": "spaces";
+      "message": "chat";
       "person": "identity";
+      "profile": "spaces";
+      "request": "spaces";
+      "shown": "chat";
+      "slot_taken": "bookings";
+      "space": "spaces";
+      "thread": "chat";
+      "wait": "chat";
+      "welcome": "chat";
     };
-    views: "bookings" | "web.shell";
+    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "participants" | "slots" | "web.shell";
   }
 }
