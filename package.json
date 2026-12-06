@@ -1,0 +1,30 @@
+{
+  "name": "salon",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#pairz/*": "./.pairz/build/*"
+  },
+  "scripts": {
+    "dev": "pairz gen && node dev.ts",
+    "start": "pairz gen && node --import ./tsx.ts --disable-warning=ExperimentalWarning server.ts",
+    "build": "pairz gen && tsc --noEmit",
+    "test": "node --import ./tsx.ts --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
+    "check": "pairz gen --check && tsc --noEmit && eslint . && prettier --check . && npm test"
+  },
+  "dependencies": {
+    "pairz": "^1.0.0-rc.92",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.0.0"
+  }
+}
