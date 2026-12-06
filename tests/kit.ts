@@ -52,6 +52,8 @@ export async function start(
     moves?: Move[];
     settings?: Partial<Settings>;
     plugins?: Plugin[];
+    /** What plugin code calls outside services with (Meta's Graph API, in WhatsApp's tests). */
+    fetch?: typeof fetch;
     executors?: number;
     latency?: number;
   } = {},
@@ -74,6 +76,7 @@ export async function start(
       script,
       ...(options.plugins ?? []),
     ],
+    ...(options.fetch ? { fetch: options.fetch } : {}),
     ...(options.executors ? { executors: options.executors } : {}),
   });
   await openDesk(runtime);

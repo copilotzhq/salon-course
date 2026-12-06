@@ -1,7 +1,7 @@
 import { type Actor, definePlugin, type Plugin, type Runtime } from "pairz";
 import { access, devSignIn } from "pairz/plugins/access";
 import { chat } from "pairz/plugins/agents";
-import { mcp, webLines } from "pairz/plugins/interfaces";
+import { mcp, webLines, whatsapp } from "pairz/plugins/interfaces";
 import type { Widgets } from "pairz/web/server";
 import { models } from "pairz/plugins/models";
 import bookings from "#pairz/plugins/bookings/mod.ts";
@@ -20,6 +20,12 @@ export type Settings = {
   openai?: string;
   /** What assistants draw under a tool's answer (`widgetsOf`): without it, MCP answers in text. */
   widgets?: Widgets;
+  /**
+   * A WhatsApp number, open to anyone: Meta's id for it, its access token, the Meta app's secret
+   * (deliveries are signed with it), and the token Meta's webhook check is answered with. `quiet`:
+   * seconds a burst of messages may go on before the concierge answers them together (4).
+   */
+  whatsapp?: { phoneId: string; token: string; secret: string; verify: string; quiet?: number };
 };
 
 /** The salon's own settings, last: a later plugin's resources patch an earlier one's. */
@@ -66,6 +72,10 @@ function salon(settings: Settings): Plugin {
       ...(settings.widgets ? { widgets: settings.widgets } : {}),
       // The site's chat: a visitor is a contact, in a chat of its own at the desk.
       web: { site: { in: DESK, agent: "concierge", title: "Site visitor" } },
+      // Whoever writes to the number is a contact, in a chat of their own at the desk.
+      ...(settings.whatsapp
+        ? { whatsapp: { salon: { in: DESK, agent: "concierge", ...settings.whatsapp } } }
+        : {}),
     },
   });
 }
@@ -74,7 +84,7 @@ function salon(settings: Settings): Plugin {
 export function plugins(settings: Settings = {}): Plugin[] {
   // Every plugin, always: settings change resources, never this list. One missing a setting it
   // needs starts with that part off, and says so (dev sign-in, where the origin is public).
-  return [models, chat, ...access, devSignIn, mcp, webLines, bookings, salon(settings)];
+  return [models, chat, ...access, devSignIn, mcp, webLines, whatsapp, bookings, salon(settings)];
 }
 
 /** Sam, and the desk he manages: staff are its members. */

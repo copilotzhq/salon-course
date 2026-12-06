@@ -22,10 +22,23 @@ const port = Number(process.env.PORT ?? 8080);
 const origin = process.env.SALON_ORIGIN || `http://127.0.0.1:${port}`;
 // What MCP's ids are sealed with: 32 bytes or more. A new one each start, unless set.
 const secret = process.env.SALON_SECRET || randomBytes(32).toString("hex");
+// A WhatsApp number, when all four of Meta's settings are there.
+const meta = {
+  phoneId: process.env.WHATSAPP_PHONE_ID ?? "",
+  token: process.env.WHATSAPP_TOKEN ?? "",
+  secret: process.env.WHATSAPP_SECRET ?? "",
+  verify: process.env.WHATSAPP_VERIFY ?? "",
+};
+const number = Object.values(meta).every(Boolean) ? meta : undefined;
 const runtime = await createRuntime({
   store: memoryStore(),
   plugins: [
-    ...plugins({ links: { origin, secret }, openai: process.env.OPENAI_API_KEY, widgets }),
+    ...plugins({
+      links: { origin, secret },
+      openai: process.env.OPENAI_API_KEY,
+      widgets,
+      ...(number ? { whatsapp: number } : {}),
+    }),
     webPage,
     page,
   ],
@@ -34,3 +47,4 @@ await openDesk(runtime);
 const server = await listen(runtime.fetch, { hostname: "127.0.0.1", port });
 console.log(`The salon on ${server.url}`);
 console.log(`MCP at ${origin}/mcp/salon`);
+if (number) console.log(`WhatsApp's webhook at ${origin}/hooks/whatsapp/salon`);
