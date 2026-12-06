@@ -1,4 +1,4 @@
-import type { Runtime } from "pairz";
+import { connect, type Plugins, type Runtime, setClientAddress } from "pairz";
 import { LINKS } from "./kit.ts";
 
 /** What an MCP server answers: a JSON-RPC result, or an error. */
@@ -53,4 +53,29 @@ export function assistant(runtime: Runtime, session?: string) {
       return { text: answer.result?.content?.[0]?.text, failed: !!answer.result?.isError, answer };
     },
   };
+}
+
+/**
+ * A browser on the salon's site: it comes in by the site's chat (`POST /web/site`), as the page
+ * does first, keeps its cookie, and is a client as the page's host is, with the site's front ends.
+ */
+export async function visitor(runtime: Runtime, address: string, plugins: Plugins) {
+  let cookie = "";
+  const fetch: typeof globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    if (cookie) request.headers.set("cookie", cookie);
+    const response = await runtime.fetch(setClientAddress(request, address));
+    cookie = response.headers.getSetCookie()[0]?.split(";")[0] ?? cookie;
+    return response;
+  };
+  const arrived = await fetch(`${LINKS.origin}/web/site`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: LINKS.origin },
+    body: "{}",
+  });
+  if (arrived.status !== 200) throw new Error(`The site let nobody in: ${arrived.status}`);
+  // Who it is, as the page's host asks before it connects: a contact.
+  const { actor } = await (await fetch(`${LINKS.origin}/connect`, { method: "POST" })).json();
+  const client = await connect(LINKS.origin, { over: "http", fetch, plugins });
+  return Object.assign(client, { viewer: { kind: "contact", name: `contact:${actor.id}` } });
 }

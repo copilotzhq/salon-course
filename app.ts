@@ -1,7 +1,7 @@
 import { type Actor, definePlugin, type Plugin, type Runtime } from "pairz";
 import { access, devSignIn } from "pairz/plugins/access";
 import { chat } from "pairz/plugins/agents";
-import { mcp } from "pairz/plugins/interfaces";
+import { mcp, webLines } from "pairz/plugins/interfaces";
 import type { Widgets } from "pairz/web/server";
 import { models } from "pairz/plugins/models";
 import bookings from "#pairz/plugins/bookings/mod.ts";
@@ -64,6 +64,8 @@ function salon(settings: Settings): Plugin {
         },
       },
       ...(settings.widgets ? { widgets: settings.widgets } : {}),
+      // The site's chat: a visitor is a contact, in a chat of its own at the desk.
+      web: { site: { in: DESK, agent: "concierge", title: "Site visitor" } },
     },
   });
 }
@@ -72,7 +74,7 @@ function salon(settings: Settings): Plugin {
 export function plugins(settings: Settings = {}): Plugin[] {
   // Every plugin, always: settings change resources, never this list. One missing a setting it
   // needs starts with that part off, and says so (dev sign-in, where the origin is public).
-  return [models, chat, ...access, devSignIn, mcp, bookings, salon(settings)];
+  return [models, chat, ...access, devSignIn, mcp, webLines, bookings, salon(settings)];
 }
 
 /** Sam, and the desk he manages: staff are its members. */

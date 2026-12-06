@@ -1,9 +1,8 @@
 import { web } from "pairz/web";
-import { front } from "./front.ts";
+import { front, visit } from "./front.ts";
 
-// Staff work at the desk: the page's calls are there (`in`), unless its address says otherwise.
-await web({
-  root: document.getElementById("app")!,
-  plugins: front,
-  start: async () => ({ space: "desk" }),
-});
+const root = document.getElementById("app")!;
+// The site's visitors come in at its root, by its chat: a visitor is a contact from then on.
+if (location.pathname === "/") await web({ root, plugins: visit, arrive: { name: "site" } });
+// Staff work everywhere else, signed in, at the desk unless the address says otherwise.
+else await web({ root, plugins: front, start: async () => ({ space: "desk" }) });
