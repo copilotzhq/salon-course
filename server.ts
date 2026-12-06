@@ -6,6 +6,7 @@ import { memoryStore } from "pairz/stores/memory";
 import { bundle, listen } from "pairz/web/node";
 import { webPage } from "pairz/web/server";
 import { openDesk, plugins } from "./app.ts";
+import { widgets } from "./widgets.ts";
 
 // This machine's settings (OPENAI_API_KEY=…), from .env when there is one.
 if (existsSync(".env")) process.loadEnvFile();
@@ -24,7 +25,7 @@ const secret = process.env.SALON_SECRET || randomBytes(32).toString("hex");
 const runtime = await createRuntime({
   store: memoryStore(),
   plugins: [
-    ...plugins({ links: { origin, secret }, openai: process.env.OPENAI_API_KEY }),
+    ...plugins({ links: { origin, secret }, openai: process.env.OPENAI_API_KEY, widgets }),
     webPage,
     page,
   ],

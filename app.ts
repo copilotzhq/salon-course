@@ -2,6 +2,7 @@ import { type Actor, definePlugin, type Plugin, type Runtime } from "pairz";
 import { access, devSignIn } from "pairz/plugins/access";
 import { chat } from "pairz/plugins/agents";
 import { mcp } from "pairz/plugins/interfaces";
+import type { Widgets } from "pairz/web/server";
 import { models } from "pairz/plugins/models";
 import bookings from "#pairz/plugins/bookings/mod.ts";
 
@@ -17,6 +18,8 @@ export type Settings = {
   links?: { origin: string; secret: string };
   /** OpenAI's API key: the concierge thinks with OpenAI. Without it, Pairz's offline model. */
   openai?: string;
+  /** What assistants draw under a tool's answer (`widgetsOf`): without it, MCP answers in text. */
+  widgets?: Widgets;
 };
 
 /** The salon's own settings, last: a later plugin's resources patch an earlier one's. */
@@ -49,9 +52,18 @@ function salon(settings: Settings): Plugin {
           title: "The salon",
           instructions: "Book the salon's slots for the person you're helping.",
           // Only these, each with its tool:<name> View: what the concierge reads is what they read.
-          tools: { list_slots: {}, my_bookings: {}, cancel_booking: {}, book: {} },
+          tools: {
+            list_slots: {},
+            my_bookings: { widget: "widget:bookings" },
+            cancel_booking: {},
+            book: { widget: "widget:bookings", invoking: "Booking…", invoked: "Booked." },
+            // What the widget's buttons do: the same Actions, never the model's to call.
+            book_slot: { action: "booking.make", title: "Book a slot" },
+            cancel_slot: { action: "booking.cancel", title: "Cancel a booking" },
+          },
         },
       },
+      ...(settings.widgets ? { widgets: settings.widgets } : {}),
     },
   });
 }

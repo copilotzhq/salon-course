@@ -34,6 +34,6 @@ declare module "pairz" {
       "wait": "chat";
       "welcome": "chat";
     };
-    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "mcp:offered" | "panel:bookings" | "participants" | "slots" | "tool:book" | "tool:cancel_booking" | "tool:list_slots" | "tool:my_bookings";
+    views: "bookings" | "context" | "context:contact" | "context:elsewhere" | "context:notes" | "context:where" | "history" | "llm.message" | "llm.thread" | "mcp:offered" | "panel:bookings" | "participants" | "slots" | "tool:book" | "tool:cancel_booking" | "tool:list_slots" | "tool:my_bookings" | "widget:bookings";
   }
 }
