@@ -1,3 +1,3 @@
-import orders from "#pairz/plugins/orders/web.ts";
+import bookings from "#pairz/plugins/bookings/web.ts";
 
-export const plugins = [orders];
+export const plugins = [bookings];

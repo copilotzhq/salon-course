@@ -4,14 +4,14 @@ import type {} from "./app.ts";
 
 declare module "pairz" {
   interface AppNames {
-    actions: "credential.revoke" | "dev.sign-in" | "order.ship" | "person.email" | "person.rename" | "person.set" | "session.end" | "session.start";
-    queries: "credential.actor" | "order.pending" | "person.profile";
-    collections: "credential" | "order" | "person";
+    actions: "booking.make" | "credential.revoke" | "dev.sign-in" | "person.email" | "person.rename" | "person.set" | "session.end" | "session.start";
+    queries: "booking.list" | "credential.actor" | "person.profile";
+    collections: "booking" | "credential" | "person";
     collectionOwners: {
+      "booking": "bookings";
       "credential": "identity";
-      "order": "orders";
       "person": "identity";
     };
-    views: "web.shell";
+    views: "bookings" | "web.shell";
   }
 }

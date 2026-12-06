@@ -9,6 +9,7 @@
     "dev": "pairz gen && node dev.ts",
     "start": "pairz gen && node --import ./tsx.ts --disable-warning=ExperimentalWarning server.ts",
     "build": "pairz gen && tsc --noEmit",
+    "hello": "pairz gen && node hello.ts",
     "test": "node --import ./tsx.ts --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
     "check": "pairz gen --check && tsc --noEmit && eslint . && prettier --check . && npm test"
   },
